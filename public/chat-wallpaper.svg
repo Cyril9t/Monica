@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="520" viewBox="0 0 520 520" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="chat"><path d="M5 7h34a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H24l-11 8v-8H5a8 8 0 0 1-8-8V15a8 8 0 0 1 8-8Z"/><path d="M8 20h19m-19 8h26"/></g>
+    <g id="camera"><rect x="2" y="9" width="42" height="30" rx="5"/><circle cx="23" cy="24" r="9"/><path d="m10 9 4-7h15l4 7"/></g>
+    <g id="coffee"><path d="M7 14h29l-3 28H10L7 14Zm29 5h5a8 8 0 0 1 0 16h-7M15 8c-5-5 4-6 0-11m12 11c-5-5 4-6 0-11"/></g>
+    <g id="star"><path d="m24 2 6.5 14 15 2-11 10 3 15-13.5-7.5L10.5 43l3-15-11-10 15-2L24 2Z"/></g>
+    <g id="heart"><path d="M24 43 7 27C-4 15 10 1 21 11l3 4 3-4C38 1 52 15 41 27L24 43Z"/></g>
+    <g id="music"><path d="M19 38V7l28-5v31M19 15l28-5"/><ellipse cx="11" cy="39" rx="9" ry="6"/><ellipse cx="39" cy="33" rx="9" ry="6"/></g>
+    <g id="envelope"><rect x="2" y="7" width="44" height="32" rx="4"/><path d="m4 11 20 16 20-16"/></g>
+    <g id="sun"><circle cx="23" cy="23" r="11"/><path d="M23 1v7m0 30v7M1 23h7m30 0h7M7 7l5 5m22 22 5 5m0-32-5 5M12 34l-5 5"/></g>
+    <g id="plane"><path d="m2 22 44-19-14 42-9-17-21-6Zm21 6 12-14"/></g>
+    <g id="phone"><rect x="9" y="2" width="29" height="45" rx="5"/><path d="M19 8h9m-8 32h7"/></g>
+    <g id="cloud"><path d="M13 40a11 11 0 0 1-2-22A15 15 0 0 1 40 20a10 10 0 0 1-1 20H13Z"/></g>
+  </defs>
+  <use href="#plane" xlink:href="#plane" transform="translate(24 34) rotate(-13 24 24)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(168 23) rotate(12 24 24)"/>
+  <use href="#camera" xlink:href="#camera" transform="translate(337 43) rotate(-8 24 24)"/>
+  <use href="#star" xlink:href="#star" transform="translate(455 119) rotate(9 24 24)"/>
+  <use href="#coffee" xlink:href="#coffee" transform="translate(71 147) rotate(7 24 24)"/>
+  <use href="#chat" xlink:href="#chat" transform="translate(242 113) rotate(-6 24 24)"/>
+  <use href="#music" xlink:href="#music" transform="translate(393 203) rotate(11 24 24)"/>
+  <use href="#sun" xlink:href="#sun" transform="translate(13 290) rotate(-9 24 24)"/>
+  <use href="#envelope" xlink:href="#envelope" transform="translate(151 252) rotate(8 24 24)"/>
+  <use href="#plane" xlink:href="#plane" transform="translate(286 311) rotate(14 24 24)"/>
+  <use href="#cloud" xlink:href="#cloud" transform="translate(448 278) rotate(-7 24 24)"/>
+  <use href="#phone" xlink:href="#phone" transform="translate(83 405) rotate(-12 24 24)"/>
+  <use href="#star" xlink:href="#star" transform="translate(211 429) rotate(-5 24 24)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(355 390) rotate(-11 24 24)"/>
+  <use href="#coffee" xlink:href="#coffee" transform="translate(470 454) rotate(8 24 24)"/>
+  <use href="#chat" xlink:href="#chat" transform="translate(27 479) rotate(6 24 24)"/>
+  <use href="#camera" xlink:href="#camera" transform="translate(284 25) rotate(9 24 24)"/>
+  <use href="#music" xlink:href="#music" transform="translate(121 87) rotate(-8 24 24)"/>
+  <use href="#sun" xlink:href="#sun" transform="translate(365 128) rotate(6 24 24)"/>
+  <use href="#envelope" xlink:href="#envelope" transform="translate(26 207) rotate(10 24 24)"/>
+  <use href="#phone" xlink:href="#phone" transform="translate(205 322) rotate(8 24 24)"/>
+  <use href="#cloud" xlink:href="#cloud" transform="translate(111 350) rotate(-10 24 24)"/>
+  <use href="#star" xlink:href="#star" transform="translate(425 31) rotate(-12 24 24)"/>
+  <use href="#plane" xlink:href="#plane" transform="translate(163 183) rotate(18 24 24) scale(.82)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(49 91) rotate(-17 24 24) scale(.78)"/>
+  <use href="#camera" xlink:href="#camera" transform="translate(318 246) rotate(13 24 24) scale(.86)"/>
+  <use href="#coffee" xlink:href="#coffee" transform="translate(220 65) rotate(-11 24 24) scale(.8)"/>
+  <use href="#music" xlink:href="#music" transform="translate(33 365) rotate(15 24 24) scale(.82)"/>
+  <use href="#sun" xlink:href="#sun" transform="translate(476 196) rotate(-14 24 24) scale(.78)"/>
+  <use href="#chat" xlink:href="#chat" transform="translate(357 327) rotate(9 24 24) scale(.82)"/>
+  <use href="#envelope" xlink:href="#envelope" transform="translate(137 466) rotate(-7 24 24) scale(.82)"/>
+  <use href="#phone" xlink:href="#phone" transform="translate(275 465) rotate(12 24 24) scale(.8)"/>
+  <use href="#cloud" xlink:href="#cloud" transform="translate(92 22) rotate(8 24 24) scale(.82)"/>
+  <use href="#star" xlink:href="#star" transform="translate(468 363) rotate(16 24 24) scale(.8)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(13 136) rotate(10 24 24) scale(.74)"/>
+  <use href="#camera" xlink:href="#camera" transform="translate(235 222) rotate(-15 24 24) scale(.8)"/>
+  <use href="#coffee" xlink:href="#coffee" transform="translate(383 475) rotate(-9 24 24) scale(.78)"/>
+  <use href="#music" xlink:href="#music" transform="translate(303 385) rotate(7 24 24) scale(.82)"/>
+  <use href="#cloud" xlink:href="#cloud" transform="translate(218 166) rotate(-12 24 24) scale(.76)"/>
+  <use href="#sun" xlink:href="#sun" transform="translate(82 229) rotate(13 24 24) scale(.72)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(293 159) rotate(7 24 24) scale(.76)"/>
+  <use href="#phone" xlink:href="#phone" transform="translate(453 73) rotate(-8 24 24) scale(.74)"/>
+  <use href="#envelope" xlink:href="#envelope" transform="translate(369 74) rotate(12 24 24) scale(.75)"/>
+  <use href="#plane" xlink:href="#plane" transform="translate(39 250) rotate(-17 24 24) scale(.78)"/>
+  <use href="#chat" xlink:href="#chat" transform="translate(152 356) rotate(11 24 24) scale(.76)"/>
+  <use href="#camera" xlink:href="#camera" transform="translate(410 411) rotate(-10 24 24) scale(.76)"/>
+  <use href="#star" xlink:href="#star" transform="translate(194 273) rotate(12 24 24) scale(.72)"/>
+  <use href="#music" xlink:href="#music" transform="translate(457 251) rotate(-13 24 24) scale(.76)"/>
+  <use href="#coffee" xlink:href="#coffee" transform="translate(19 431) rotate(9 24 24) scale(.74)"/>
+  <use href="#heart" xlink:href="#heart" transform="translate(322 88) rotate(-8 24 24) scale(.72)"/>
+  <use href="#cloud" xlink:href="#cloud" transform="translate(258 483) rotate(10 24 24) scale(.74)"/>
+</svg>

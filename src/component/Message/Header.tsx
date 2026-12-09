@@ -1,0 +1,69 @@
+import { Camera, MoreVertical, Search } from "lucide-react";
+
+
+const navs = [
+  {
+    name: "All"
+  },
+  {
+    name: "Unread"
+  },
+  {
+    name: "Favorite"
+  },
+  {
+    name: "Groups"
+  },
+  {
+    name: "New Contact"
+  },
+  {
+    name: "Talking Stage"
+  },
+  {
+    name: "Customers"
+  }
+]
+
+function Header() {
+  return (
+    <div className="mb-5 flex flex-col gap-5">
+{/* header */}
+      <div className="flex items-center">
+
+        <div className="grow">
+          <h1 className="text-4xl font-bold tracking-tight">Monica</h1>
+          <p className="mt-1 text-xl text-white/45">Your conversations</p>
+        </div>
+
+        <div className="flex gap-2.5">
+          <button aria-label="New chat" className="rounded-xl p-2.5 text-white/65 transition hover:bg-white/[0.07] hover:text-white" >
+            <Camera size={26} />
+          </button>
+
+          <button aria-label="More options" className="rounded-xl p-2.5 text-white/65 transition hover:bg-white/[0.07] hover:text-white">
+            <MoreVertical size={26} />
+          </button>
+        </div>
+
+      </div>
+{/* search */}
+    <div className="flex w-full items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.04] px-3.5 py-2.5 transition focus-within:border-[#697c69]/60">
+        <Search size={20} className="shrink-0 text-white/40" />
+        <input type="text" placeholder="Search messages" aria-label="Search messages" className="w-full border-none bg-transparent text text-white outline-none placeholder:text-white/35"/>
+      </div>
+
+{/* Nav tabs */}
+
+<div className="flex w-full gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+  {navs.map((n, i) => {
+    return <button key={i} className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition ${i === 0 ? "bg-[#697c69]/25 text-[#c5d3c5]" : "bg-white/[0.04] text-white/55 hover:bg-white/[0.08] hover:text-white/80"}`}>{n.name}</button>
+  })}
+    
+</div>
+
+    </div>
+  );
+}
+
+export default Header;

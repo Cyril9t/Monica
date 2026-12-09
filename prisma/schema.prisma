@@ -1,0 +1,128 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ENUMS
+
+enum PresenceStatus {
+  ONLINE
+  OFFLINE
+  AWAY
+  DO_NOT_DISTURB
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum ConversationRole {
+  ADMIN
+  MEMBER
+}
+
+// USER
+
+model User {
+  id           String  @id @default(uuid()) @db.Uuid
+  firstName    String
+  lastName     String
+  email        String  @unique
+  passwordHash String
+  isVerified   Boolean @default(false)
+  isActive     Boolean @default(true)
+
+  profile       UserProfile?
+  presence      UserPresence?
+  refreshTokens RefreshToken[]
+  conversations ConversationMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// USER PROFILE
+
+model UserProfile {
+  id          String  @id @default(uuid()) @db.Uuid
+  userId      String  @unique @db.Uuid
+  avatarUrl   String?
+  bio         String?
+  phoneNumber String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// REFRESH TOKEN
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// USER PRESENCE
+
+model UserPresence {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @unique @db.Uuid
+  status     PresenceStatus @default(OFFLINE)
+  lastSeenAt DateTime?
+  updatedAt  DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// CONVERSATION
+
+model Conversation {
+  id       String           @id @default(uuid()) @db.Uuid
+  type     ConversationType
+  name     String?
+  imageUrl String?
+
+  members ConversationMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// CONVERSATION MEMBER
+
+model ConversationMember {
+  id             String           @id @default(uuid()) @db.Uuid
+  conversationId String           @db.Uuid
+  userId         String           @db.Uuid
+  role           ConversationRole @default(MEMBER)
+
+  joinedAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@index([conversationId])
+}

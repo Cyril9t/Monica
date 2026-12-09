@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Next.js</title>
+  <circle cx="24" cy="24" r="24" fill="#000" />
+  <path d="M12 36V12h4.5l15 16V12H36v24h-4.5l-15-16v16H12Z" fill="#fff" />
+</svg>
