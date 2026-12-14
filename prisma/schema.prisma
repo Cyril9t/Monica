@@ -12,8 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-// ENUMS
-
 enum PresenceStatus {
   ONLINE
   OFFLINE
@@ -31,42 +29,106 @@ enum ConversationRole {
   MEMBER
 }
 
-// USER
-
-model User {
-  id           String  @id @default(uuid()) @db.Uuid
-  firstName    String
-  lastName     String
-  email        String  @unique
-  passwordHash String
-  isVerified   Boolean @default(false)
-  isActive     Boolean @default(true)
-
-  profile       UserProfile?
-  presence      UserPresence?
-  refreshTokens RefreshToken[]
-  conversations ConversationMember[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum MembershipStatus {
+  ACTIVE
+  LEFT
+  REMOVED
 }
 
-// USER PROFILE
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
+
+enum CallType {
+  VOICE
+  VIDEO
+}
+
+enum CallStatus {
+  RINGING
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+enum CallParticipantStatus {
+  INVITED
+  RINGING
+  JOINED
+  DECLINED
+  MISSED
+  LEFT
+}
+
+// ==========================================
+// USER MANAGEMENT
+// ==========================================
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  firstName    String
+  lastName     String
+  email        String   @unique
+  passwordHash String
+  isVerified   Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile  UserProfile?
+  presence UserPresence?
+
+  refreshTokens                RefreshToken[]
+  memberships                  ConversationMember[]
+  createdConversations         Conversation[]       @relation("ConversationCreator")
+  directConversationsAsUserOne Conversation[]       @relation("DirectUserOne")
+  directConversationsAsUserTwo Conversation[]       @relation("DirectUserTwo")
+
+  sentMessages Message[] @relation("MessageSender")
+
+  messageReceipts  MessageReceipt[]
+  messageReactions MessageReaction[]
+
+  blocksMade     UserBlock[] @relation("Blocker")
+  blocksReceived UserBlock[] @relation("Blocked")
+
+  pushSubscriptions PushSubscription[]
+
+  joinRequests     GroupJoinRequest[] @relation("JoinRequester")
+  reviewedRequests GroupJoinRequest[] @relation("JoinReviewer")
+
+  createdInvites GroupInvite[] @relation("InviteCreator")
+
+  removedMembers ConversationMember[] @relation("MemberRemover")
+
+  pinnedMessages PinnedMessage[] @relation("MessagePinner")
+
+  initiatedCalls     Call[]                  @relation("CallInitiator")
+  callParticipations CallParticipant[]
+  hiddenCallHistory  CallHistoryVisibility[]
+}
 
 model UserProfile {
-  id          String  @id @default(uuid()) @db.Uuid
-  userId      String  @unique @db.Uuid
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @db.Uuid
   avatarUrl   String?
   bio         String?
   phoneNumber String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
-
-// REFRESH TOKEN
 
 model RefreshToken {
   id        String    @id @default(uuid()) @db.Uuid
@@ -82,8 +144,6 @@ model RefreshToken {
   @@index([expiresAt])
 }
 
-// USER PRESENCE
-
 model UserPresence {
   id         String         @id @default(uuid()) @db.Uuid
   userId     String         @unique @db.Uuid
@@ -94,35 +154,284 @@ model UserPresence {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// CONVERSATION
-
-model Conversation {
-  id       String           @id @default(uuid()) @db.Uuid
-  type     ConversationType
-  name     String?
-  imageUrl String?
-
-  members ConversationMember[]
-
+model UserBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
 }
 
-// CONVERSATION MEMBER
+// ==========================================
+// CONVERSATIONS AND GROUPS
+// ==========================================
+
+model Conversation {
+  id          String           @id @default(uuid()) @db.Uuid
+  type        ConversationType
+  name        String?
+  description String?
+  imageUrl    String?
+  createdById String           @db.Uuid
+
+  // DIRECT conversations store the two user IDs in canonical UUID order.
+  directUserOneId String? @db.Uuid
+  directUserTwoId String? @db.Uuid
+
+  isClosed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy     User  @relation("ConversationCreator", fields: [createdById], references: [id])
+  directUserOne User? @relation("DirectUserOne", fields: [directUserOneId], references: [id], onDelete: Restrict)
+  directUserTwo User? @relation("DirectUserTwo", fields: [directUserTwoId], references: [id], onDelete: Restrict)
+
+  members        ConversationMember[]
+  messages       Message[]
+  joinRequests   GroupJoinRequest[]
+  invites        GroupInvite[]
+  pinnedMessages PinnedMessage[]
+  calls          Call[]
+
+  @@unique([directUserOneId, directUserTwoId])
+  @@index([createdById])
+  @@index([type])
+}
 
 model ConversationMember {
   id             String           @id @default(uuid()) @db.Uuid
   conversationId String           @db.Uuid
   userId         String           @db.Uuid
   role           ConversationRole @default(MEMBER)
-
-  joinedAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  status         MembershipStatus @default(ACTIVE)
+  joinedAt       DateTime         @default(now())
+  leftAt         DateTime?
+  removedById    String?          @db.Uuid
+  clearedAt      DateTime?
+  updatedAt      DateTime         @updatedAt
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  removedBy    User?        @relation("MemberRemover", fields: [removedById], references: [id], onDelete: SetNull)
 
-  @@unique([conversationId, userId])
   @@index([userId])
   @@index([conversationId])
+  @@index([conversationId, status])
+  @@index([conversationId, userId])
+}
+
+model GroupJoinRequest {
+  id             String            @id @default(uuid()) @db.Uuid
+  conversationId String            @db.Uuid
+  userId         String            @db.Uuid
+  status         JoinRequestStatus @default(PENDING)
+  reviewedById   String?           @db.Uuid
+  reviewedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("JoinRequester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy   User?        @relation("JoinReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, status])
+  @@index([userId])
+}
+
+model GroupInvite {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  createdById    String    @db.Uuid
+  tokenHash      String    @unique
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("InviteCreator", fields: [createdById], references: [id])
+
+  @@index([conversationId])
+}
+
+// ==========================================
+// MESSAGES
+// ==========================================
+
+model Message {
+  id             String      @id @default(uuid()) @db.Uuid
+  conversationId String      @db.Uuid
+  senderId       String      @db.Uuid
+  type           MessageType @default(TEXT)
+  content        String?
+
+  replyToId       String? @db.Uuid
+  forwardedFromId String? @db.Uuid
+  isForwarded     Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  editedAt  DateTime?
+  deletedAt DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id])
+
+  replyTo Message?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies Message[] @relation("MessageReplies")
+
+  forwardedFrom Message?  @relation("ForwardedMessages", fields: [forwardedFromId], references: [id], onDelete: SetNull)
+  forwardCopies Message[] @relation("ForwardedMessages")
+
+  attachments   MessageAttachment[]
+  receipts      MessageReceipt[]
+  reactions     MessageReaction[]
+  pinnedRecords PinnedMessage[]
+
+  @@unique([conversationId, id])
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@index([replyToId])
+  @@index([forwardedFromId])
+}
+
+model MessageAttachment {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @db.Uuid
+  fileUrl   String
+  fileName  String?
+  mimeType  String
+  fileSize  BigInt
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  emoji     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId])
+}
+
+model MessageReceipt {
+  id          String    @id @default(uuid()) @db.Uuid
+  messageId   String    @db.Uuid
+  userId      String    @db.Uuid
+  deliveredAt DateTime?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId])
+}
+
+// ==========================================
+// PINNED MESSAGES
+// ==========================================
+
+model PinnedMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @db.Uuid
+  messageId      String   @db.Uuid
+  pinnedById     String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      Message      @relation(fields: [conversationId, messageId], references: [conversationId, id], onDelete: Cascade)
+  pinnedBy     User         @relation("MessagePinner", fields: [pinnedById], references: [id])
+
+  @@unique([conversationId, messageId])
+  @@index([pinnedById])
+}
+
+// ==========================================
+// PUSH NOTIFICATIONS
+// ==========================================
+
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ==========================================
+// VOICE AND VIDEO CALLS
+// ==========================================
+
+model Call {
+  id             String     @id @default(uuid()) @db.Uuid
+  conversationId String     @db.Uuid
+  initiatedById  String     @db.Uuid
+  type           CallType
+  status         CallStatus @default(RINGING)
+  startedAt      DateTime?
+  endedAt        DateTime?
+  createdAt      DateTime   @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  initiatedBy  User         @relation("CallInitiator", fields: [initiatedById], references: [id])
+
+  participants CallParticipant[]
+  hiddenBy     CallHistoryVisibility[]
+
+  @@index([conversationId])
+  @@index([initiatedById])
+  @@index([status, createdAt])
+}
+
+model CallParticipant {
+  id        String                @id @default(uuid()) @db.Uuid
+  callId    String                @db.Uuid
+  userId    String                @db.Uuid
+  status    CallParticipantStatus @default(INVITED)
+  joinedAt  DateTime?
+  leftAt    DateTime?
+  createdAt DateTime              @default(now())
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([callId, userId])
+  @@index([userId])
+  @@index([callId, status])
+}
+
+model CallHistoryVisibility {
+  id       String   @id @default(uuid()) @db.Uuid
+  callId   String   @db.Uuid
+  userId   String   @db.Uuid
+  hiddenAt DateTime @default(now())
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([callId, userId])
+  @@index([userId])
 }

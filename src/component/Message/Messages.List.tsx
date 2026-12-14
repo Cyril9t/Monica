@@ -180,10 +180,17 @@ import { useMessage, type ChatContact } from "../../Context/MessageProvider";
 // ]
 
 
-function Messages() {
+function Messages({ searchQuery }: { searchQuery: string }) {
     const {initialMessages: messageList, setInitialMessages, setFriends, setStartMessage} = useMessage()
     const [isAddUserOpen, setIsAddUserOpen] = useState(false);
     const [newUserName, setNewUserName] = useState("");
+    const normalizedSearch = searchQuery.trim().toLowerCase();
+    const visibleMessages = normalizedSearch
+        ? messageList.filter((contact) =>
+            contact.name.toLowerCase().includes(normalizedSearch) ||
+            contact.message.some((message) => message.message.toLowerCase().includes(normalizedSearch))
+        )
+        : messageList;
     
     useEffect(() => {
         if (!isAddUserOpen) return undefined;
@@ -220,7 +227,7 @@ function Messages() {
         <div className="relative h-full min-h-0">
           <div className="h-full overflow-y-auto pb-20 scrollbar-none">
 
-            {messageList.map((message, i) => {
+            {visibleMessages.length > 0 ? visibleMessages.map((message, i) => {
                 const recent_message = message.message[message.message.length - 1]
                 
                 return(
@@ -241,7 +248,11 @@ function Messages() {
                 </div>
             </div>
                 )
-            })}
+            }) : (
+              <p role="status" className="px-3 py-6 text-center text-sm text-white/45">
+                No conversations found.
+              </p>
+            )}
           </div>
 
           <button

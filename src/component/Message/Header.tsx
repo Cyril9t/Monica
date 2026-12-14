@@ -25,7 +25,12 @@ const navs = [
   }
 ]
 
-function Header() {
+interface HeaderProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+}
+
+function Header({ searchQuery, onSearchChange }: HeaderProps) {
   return (
     <div className="mb-5 flex flex-col gap-5">
 {/* header */}
@@ -50,7 +55,14 @@ function Header() {
 {/* search */}
     <div className="flex w-full items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.04] px-3.5 py-2.5 transition focus-within:border-[#697c69]/60">
         <Search size={20} className="shrink-0 text-white/40" />
-        <input type="text" placeholder="Search messages" aria-label="Search messages" className="w-full border-none bg-transparent text text-white outline-none placeholder:text-white/35"/>
+        <input
+          type="search"
+          placeholder="Search messages"
+          aria-label="Search messages"
+          value={searchQuery}
+          onChange={(event) => onSearchChange(event.target.value)}
+          className="w-full border-none bg-transparent text text-white outline-none placeholder:text-white/35"
+        />
       </div>
 
 {/* Nav tabs */}
