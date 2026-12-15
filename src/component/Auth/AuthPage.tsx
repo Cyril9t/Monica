@@ -2,13 +2,46 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, MessageCircle } from "lucide-react";
+import { ClipLoader } from "react-spinners";
+import { toast } from "sonner";
+import { useAuth } from "../../Context/AuthProvider";
 
 type AuthPageVariant = "login" | "register" | "forgot-password";
 
 type AuthPageProps = {
   variant: AuthPageVariant;
 };
+
+function getApiErrorMessage(payload: unknown): string | undefined {
+  if (typeof payload !== "object" || payload === null) {
+    return undefined;
+  }
+
+  if ("errors" in payload && typeof payload.errors === "object" && payload.errors !== null) {
+    for (const errors of Object.values(payload.errors)) {
+      if (Array.isArray(errors) && typeof errors[0] === "string") {
+        return errors[0];
+      }
+    }
+  }
+
+  return "message" in payload && typeof payload.message === "string"
+    ? payload.message
+    : undefined;
+}
+
+function getAccessToken(payload: unknown): string | undefined {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "accessToken" in payload &&
+    typeof payload.accessToken === "string"
+  ) {
+    return payload.accessToken;
+  }
+}
 
 const inputClassName =
   "mt-2 w-full rounded-xl border border-white/[0.08] bg-[#202522]/90 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#697c69]/80 focus:ring-2 focus:ring-[#697c69]/20";
@@ -19,12 +52,14 @@ function PasswordField({
   autoComplete,
   visible,
   onToggle,
+  minLength,
 }: {
   id: string;
   label: string;
   autoComplete: string;
   visible: boolean;
   onToggle: () => void;
+  minLength?: number;
 }) {
   return (
     <div>
@@ -38,6 +73,7 @@ function PasswordField({
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
           required
+          minLength={minLength}
           className={`${inputClassName} pr-12`}
           placeholder="Enter your password"
         />
@@ -56,8 +92,11 @@ function PasswordField({
 }
 
 function AuthPage({ variant }: AuthPageProps) {
+  const router = useRouter();
+  const { setAccessToken } = useAuth();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isLogin = variant === "login";
   const isRegister = variant === "register";
@@ -71,6 +110,85 @@ function AuthPage({ variant }: AuthPageProps) {
     : isRegister
       ? "Join Monica and stay close to the people who matter."
       : "Enter your email and we'll help you get back into your account.";
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isLogin && !isRegister) return;
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+
+    if (
+      isRegister &&
+      password !== String(formData.get("confirmPassword") ?? "")
+    ) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    const payload = isRegister
+      ? {
+          firstName: String(formData.get("firstName") ?? ""),
+          lastName: String(formData.get("lastName") ?? ""),
+          email,
+          password,
+        }
+      : { email, password };
+
+    setIsSubmitting(true);
+
+    try {
+      let response: Response;
+      try {
+        response = await fetch(`/api/auth/${isLogin ? "login" : "register"}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        toast.error("Unable to connect. Please check your connection and try again.");
+        return;
+      }
+
+      let responseBody: unknown;
+      try {
+        responseBody = await response.json();
+      } catch {
+        toast.error("The server returned an unreadable response. Please try again.");
+        return;
+      }
+
+      if (!response.ok) {
+        toast.error(
+          getApiErrorMessage(responseBody) ??
+            `Request failed (${response.status}). Please try again.`,
+        );
+        return;
+      }
+
+      if (isLogin) {
+        const accessToken = getAccessToken(responseBody);
+        if (!accessToken) {
+          toast.error("The login response did not include an access token.");
+          return;
+        }
+
+        setAccessToken(accessToken);
+        toast.success(
+          getApiErrorMessage(responseBody) ?? "You are now signed in.",
+        );
+        router.replace("/");
+      } else {
+        toast.success(
+          getApiErrorMessage(responseBody) ??
+            "Your account has been created. You can now log in.",
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090b0a] px-4 py-10 text-white sm:px-6">
@@ -103,7 +221,7 @@ function AuthPage({ variant }: AuthPageProps) {
           </header>
 
           <form
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={handleSubmit}
             className="space-y-5"
           >
             {isRegister && (
@@ -170,6 +288,7 @@ function AuthPage({ variant }: AuthPageProps) {
                 autoComplete={isLogin ? "current-password" : "new-password"}
                 visible={passwordVisible}
                 onToggle={() => setPasswordVisible((visible) => !visible)}
+                minLength={isRegister ? 8 : undefined}
               />
             )}
 
@@ -182,6 +301,7 @@ function AuthPage({ variant }: AuthPageProps) {
                 onToggle={() =>
                   setConfirmPasswordVisible((visible) => !visible)
                 }
+                minLength={8}
               />
             )}
 
@@ -228,13 +348,21 @@ function AuthPage({ variant }: AuthPageProps) {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#697c69] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-[#7b907b] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9c6ad]"
+              disabled={isSubmitting}
+              className="w-full rounded-xl bg-[#697c69] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-[#7b907b] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9c6ad] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {isLogin
-                ? "Log in"
-                : isRegister
-                  ? "Create account"
-                  : "Send reset instructions"}
+              {isSubmitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <ClipLoader color="#ffffff" size={17} aria-label="Loading" />
+                  {isLogin ? "Signing in..." : "Creating account..."}
+                </span>
+              ) : isLogin ? (
+                "Log in"
+              ) : isRegister ? (
+                "Create account"
+              ) : (
+                "Send reset instructions"
+              )}
             </button>
           </form>
 

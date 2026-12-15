@@ -1,4 +1,6 @@
-import { Camera, MoreVertical, Search } from "lucide-react";
+import Link from "next/link";
+import { Camera, MoreVertical, Search, UserRound } from "lucide-react";
+import LogoutButton from "../Auth/LogoutButton";
 
 
 const navs = [
@@ -42,6 +44,15 @@ function Header({ searchQuery, onSearchChange }: HeaderProps) {
         </div>
 
         <div className="flex gap-2.5">
+          <Link
+            href="/profile"
+            aria-label="Open profile"
+            title="Profile"
+            className="rounded-xl p-2.5 text-white/65 transition hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#a9c6ad]"
+          >
+            <UserRound size={26} />
+          </Link>
+
           <button aria-label="New chat" className="rounded-xl p-2.5 text-white/65 transition hover:bg-white/[0.07] hover:text-white" >
             <Camera size={26} />
           </button>
@@ -49,6 +60,8 @@ function Header({ searchQuery, onSearchChange }: HeaderProps) {
           <button aria-label="More options" className="rounded-xl p-2.5 text-white/65 transition hover:bg-white/[0.07] hover:text-white">
             <MoreVertical size={26} />
           </button>
+
+          <LogoutButton />
         </div>
 
       </div>
