@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 import { ClipLoader } from "react-spinners";
 import { toast } from "sonner";
 import { useAuth } from "../../Context/AuthProvider";
+import { apiFetch } from "@/lib/api";
 
 function getResponseMessage(payload: unknown): string | undefined {
   if (
@@ -29,7 +30,7 @@ export default function LogoutButton() {
     try {
       let response: Response;
       try {
-        response = await fetch("/api/auth/logout", { method: "POST" });
+        response = await apiFetch("/api/auth/logout", { method: "POST" });
       } catch {
         toast.error("Unable to connect. Please try again.");
         return;

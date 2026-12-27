@@ -13,7 +13,6 @@ export const registrationSchema = z.object({
 });
 
 
-
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   password: z.string().min(1).max(1024),
@@ -46,4 +45,17 @@ export const refreshClaimsSchema = z.object({
 export const accessClaimsSchema = z.object({
   sub: z.uuid(),
   type: z.literal("access"),
+});
+
+export const directConversationSchema = z.object({
+  recipientId: z.string().min(1, "Recipient ID is required"),
+});
+
+export const messageSchema = z.object({
+  content: z.string().trim().min(1).max(5000),
+});
+
+
+export const editMessageSchema = z.object({
+  content: z.string().trim().min(1).max(5000),
 });

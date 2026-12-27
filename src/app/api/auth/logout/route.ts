@@ -26,14 +26,40 @@ export async function POST() {
       }
     }
 
-    cookieStore.delete("refreshToken");
+    cookieStore.set("accessToken", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(0),
+    });
+    cookieStore.set("refreshToken", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(0),
+    });
 
     const responseBody = { message: "You have been logged out." };
     console.log("Logout server response:", responseBody);
     return Response.json(responseBody, { status: 200 });
   } catch (error) {
     console.error("Logout error:", error);
-    cookieStore.delete("refreshToken");
+    cookieStore.set("accessToken", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(0),
+    });
+    cookieStore.set("refreshToken", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(0),
+    });
 
     const responseBody = { message: "Unable to log out" };
     console.log("Logout server response:", responseBody);

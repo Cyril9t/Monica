@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, LoaderCircle, Save } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "../../Context/AuthProvider";
+import { apiFetch } from "@/lib/api";
 
 type Profile = {
   firstName: string;
@@ -65,7 +66,7 @@ function getMessage(payload: unknown): string | undefined {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { accessToken, isInitializing, clearSession } = useAuth();
+  const { isAuthenticated, isInitializing, clearSession } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -73,7 +74,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (isInitializing) return;
 
-    if (!accessToken) {
+    if (!isAuthenticated) {
       router.replace("/login");
       return;
     }
@@ -82,8 +83,7 @@ export default function ProfilePage() {
 
     async function loadProfile() {
       try {
-        const response = await fetch("/api/profile", {
-          headers: { Authorization: `Bearer ${accessToken}` },
+        const response = await apiFetch("/api/profile", {
           cache: "no-store",
         });
         const payload = (await response.json()) as ProfilePayload;
@@ -124,7 +124,7 @@ export default function ProfilePage() {
     return () => {
       active = false;
     };
-  }, [accessToken, clearSession, isInitializing, router]);
+  }, [isAuthenticated, clearSession, isInitializing, router]);
 
   function updateField(field: keyof Profile, value: string) {
     setProfile((current) =>
@@ -135,15 +135,14 @@ export default function ProfilePage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!profile || !accessToken) return;
+    if (!profile || !isAuthenticated) return;
 
     setIsSaving(true);
 
     try {
-      const response = await fetch("/api/profile", {
+      const response = await apiFetch("/api/profile", {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

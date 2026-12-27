@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 const ACCESS_TOKEN_TTL = "15m";
 const REFRESH_TOKEN_TTL = "7d";
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
-
+const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -45,6 +45,7 @@ export async function POST() {
   }
 
   const { sub: userId } = claims.data;
+
   const tokenHash = hashToken(refreshToken);
   const now = new Date();
 
@@ -82,7 +83,7 @@ export async function POST() {
     });
     const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000);
 
-    // Revoke and replace in one transaction; only one concurrent request can rotate this row.
+
     const rotated = await prisma.$transaction(async (transaction) => {
       const revokeResult = await transaction.refreshToken.updateMany({
         where: { id: storedToken.id, revokedAt: null, expiresAt: { gt: now } },
@@ -108,15 +109,22 @@ export async function POST() {
       return unauthorized();
     }
 
-    cookieStore.set("refreshToken", newRefreshToken, {
+    const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "lax" as const,
       path: "/",
+    };
+    cookieStore.set("accessToken", accessToken, {
+      ...cookieOptions,
+      expires: new Date(Date.now() + ACCESS_TOKEN_TTL_MS),
+    });
+    cookieStore.set("refreshToken", newRefreshToken, {
+      ...cookieOptions,
       expires: refreshExpiresAt,
     });
 
-    return Response.json({ accessToken }, { status: 200 });
+    return Response.json({ message: "Session refreshed" }, { status: 200 });
   } catch (error) {
      console.error("Refresh token error:", error);
 

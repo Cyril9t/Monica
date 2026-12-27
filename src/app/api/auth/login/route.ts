@@ -8,6 +8,7 @@ import { loginSchema } from "@/lib/zod/schema";
 const ACCESS_TOKEN_TTL = "15m";
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
 const REFRESH_TOKEN_TTL = "7d";
+const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 
 function hashToken(token: string): string {
@@ -84,17 +85,32 @@ export async function POST(request: Request) {
     });
 
     const cookieStore = await cookies();
-    cookieStore.set("refreshToken", refreshToken, {
+    const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "lax" as const,
       path: "/",
+    };
+    cookieStore.set("accessToken", accessToken, {
+      ...cookieOptions,
+      expires: new Date(Date.now() + ACCESS_TOKEN_TTL_MS),
+    });
+    cookieStore.set("refreshToken", refreshToken, {
+      ...cookieOptions,
       expires: refreshExpiresAt,
     });
 
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    const safeUser = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      isVerified: user.isVerified,
+      isActive: user.isActive,
+      createdAt: user.createdAt,
+    };
 
-    return Response.json({ accessToken, user: safeUser }, { status: 200 });
+    return Response.json({ user: safeUser }, { status: 200 });
   } catch(error) {
      console.error("Login error:", error);
 

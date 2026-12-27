@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import { MessageSquarePlus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MessageSquarePlus } from "lucide-react";
 import { useMessage, type ChatContact } from "../../Context/MessageProvider";
+import Users from "../users/AllUsers";
 
 
 // const initialMessageList = [
@@ -203,19 +204,6 @@ function Messages({ searchQuery }: { searchQuery: string }) {
         return () => window.removeEventListener("keydown", closeOnEscape);
     }, [isAddUserOpen]);
 
-    function addUser(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const name = newUserName.trim();
-        if (!name) return;
-
-        setInitialMessages((current) => [
-            { id: crypto.randomUUID(), name, message: [] } satisfies ChatContact,
-            ...current,
-        ]);
-        setNewUserName("");
-        setIsAddUserOpen(false);
-    }
-
 
     const selectedMessage = (MessageSelected: ChatContact) => {
         const userId = MessageSelected.id
@@ -267,63 +255,64 @@ function Messages({ searchQuery }: { searchQuery: string }) {
             </button>
 
           {isAddUserOpen && (
-            <div
-              className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4 backdrop-blur-sm"
-              onMouseDown={(event: MouseEvent<HTMLDivElement>) => {
-                if (event.target === event.currentTarget) setIsAddUserOpen(false);
-              }}
-            >
-              <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="add-user-title"
-                className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#151a17] p-5 shadow-2xl sm:p-6"
-              >
-                <div className="mb-5 flex items-start justify-between gap-4">
-                  <div>
-                    <h2 id="add-user-title" className="text-lg font-semibold text-white">Add a user</h2>
-                    <p className="mt-1 text-sm text-white/50">Add someone to your conversation list.</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsAddUserOpen(false)}
-                    className="rounded-lg p-2 text-white/50 transition hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#a9c6ad]"
-                    aria-label="Close add user dialog"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
+            <Users setIsAddUserOpen={setIsAddUserOpen} />
+            // <div
+            //   className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4 backdrop-blur-sm"
+            //   onMouseDown={(event: MouseEvent<HTMLDivElement>) => {
+            //     if (event.target === event.currentTarget) setIsAddUserOpen(false);
+            //   }}
+            // >
+            //   <section
+            //     role="dialog"
+            //     aria-modal="true"
+            //     aria-labelledby="add-user-title"
+            //     className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#151a17] p-5 shadow-2xl sm:p-6"
+            //   >
+            //     <div className="mb-5 flex items-start justify-between gap-4">
+            //       <div>
+            //         <h2 id="add-user-title" className="text-lg font-semibold text-white">Add a user</h2>
+            //         <p className="mt-1 text-sm text-white/50">Add someone to your conversation list.</p>
+            //       </div>
+            //       <button
+            //         type="button"
+            //         onClick={() => setIsAddUserOpen(false)}
+            //         className="rounded-lg p-2 text-white/50 transition hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#a9c6ad]"
+            //         aria-label="Close add user dialog"
+            //       >
+            //         <X size={18} />
+            //       </button>
+            //     </div>
 
-                <form onSubmit={addUser}>
-                  <label htmlFor="new-user-name" className="mb-2 block text-sm font-medium text-white/75">Name</label>
-                  <input
-                    id="new-user-name"
-                    autoFocus
-                    required
-                    maxLength={60}
-                    value={newUserName}
-                    onChange={(event) => setNewUserName(event.target.value)}
-                    placeholder="Enter a name"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#697c69]"
-                  />
-                  <div className="mt-5 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsAddUserOpen(false)}
-                      className="rounded-xl px-4 py-2.5 text-sm font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="rounded-xl bg-[#697c69] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#7b907b] active:scale-[0.98]"
-                    >
-                      Add user
-                    </button>
-                  </div>
-                </form>
-              </section>
-            </div>
+            //     <form onSubmit={addUser}>
+            //       <label htmlFor="new-user-name" className="mb-2 block text-sm font-medium text-white/75">Name</label>
+            //       <input
+            //         id="new-user-name"
+            //         autoFocus
+            //         required
+            //         maxLength={60}
+            //         value={newUserName}
+            //         onChange={(event) => setNewUserName(event.target.value)}
+            //         placeholder="Enter a name"
+            //         className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#697c69]"
+            //       />
+            //       <div className="mt-5 flex justify-end gap-2">
+            //         <button
+            //           type="button"
+            //           onClick={() => setIsAddUserOpen(false)}
+            //           className="rounded-xl px-4 py-2.5 text-sm font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
+            //         >
+            //           Cancel
+            //         </button>
+            //         <button
+            //           type="submit"
+            //           className="rounded-xl bg-[#697c69] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#7b907b] active:scale-[0.98]"
+            //         >
+            //           Add user
+            //         </button>
+            //       </div>
+            //     </form>
+            //   </section>
+            // </div>
           )}
         </div>
      );

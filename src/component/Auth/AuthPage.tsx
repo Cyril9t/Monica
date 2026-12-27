@@ -7,6 +7,7 @@ import { Eye, EyeOff, MessageCircle } from "lucide-react";
 import { ClipLoader } from "react-spinners";
 import { toast } from "sonner";
 import { useAuth } from "../../Context/AuthProvider";
+import { apiFetch } from "@/lib/api";
 
 type AuthPageVariant = "login" | "register" | "forgot-password";
 
@@ -30,17 +31,6 @@ function getApiErrorMessage(payload: unknown): string | undefined {
   return "message" in payload && typeof payload.message === "string"
     ? payload.message
     : undefined;
-}
-
-function getAccessToken(payload: unknown): string | undefined {
-  if (
-    typeof payload === "object" &&
-    payload !== null &&
-    "accessToken" in payload &&
-    typeof payload.accessToken === "string"
-  ) {
-    return payload.accessToken;
-  }
 }
 
 const inputClassName =
@@ -93,7 +83,7 @@ function PasswordField({
 
 function AuthPage({ variant }: AuthPageProps) {
   const router = useRouter();
-  const { setAccessToken } = useAuth();
+  const { restoreSession } = useAuth();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -141,7 +131,7 @@ function AuthPage({ variant }: AuthPageProps) {
     try {
       let response: Response;
       try {
-        response = await fetch(`/api/auth/${isLogin ? "login" : "register"}`, {
+        response = await apiFetch(`/api/auth/${isLogin ? "login" : "register"}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -168,13 +158,8 @@ function AuthPage({ variant }: AuthPageProps) {
       }
 
       if (isLogin) {
-        const accessToken = getAccessToken(responseBody);
-        if (!accessToken) {
-          toast.error("The login response did not include an access token.");
-          return;
-        }
-
-        setAccessToken(accessToken);
+        const restored = await restoreSession();
+        if (!restored) throw new Error("Unable to restore your session after login.");
         toast.success(
           getApiErrorMessage(responseBody) ?? "You are now signed in.",
         );

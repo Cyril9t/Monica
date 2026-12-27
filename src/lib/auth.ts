@@ -2,6 +2,11 @@ import { verify, type JwtPayload } from "jsonwebtoken";
 import { prisma } from "@/lib/db/prisma";
 import { accessClaimsSchema } from "@/lib/zod/schema";
 
+function readCookie(request: Request, name: string): string | undefined {
+  const item = request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
+  return item ? decodeURIComponent(item.slice(name.length + 1)) : undefined;
+}
+
 export type AuthenticatedUser = {
   id: string;
   firstName: string;
@@ -13,13 +18,12 @@ export type AuthenticatedUser = {
 };
 
 /** Returns null for authentication failures; configuration and database errors propagate. */
+
 export async function authenticateRequest(
   request: Request,
 ): Promise<AuthenticatedUser | null> {
-  const authorization = request.headers.get("authorization");
-  const bearerMatch = authorization?.match(/^Bearer\s+(\S+)$/i);
-
-  if (!bearerMatch) {
+  const accessToken = readCookie(request, "accessToken");
+  if (!accessToken) {
     return null;
   }
 
@@ -31,7 +35,7 @@ export async function authenticateRequest(
   let decoded: string | JwtPayload;
   
   try {
-    decoded = verify(bearerMatch[1], accessTokenSecret, { algorithms: ["HS256"] });
+    decoded = verify(accessToken, accessTokenSecret, { algorithms: ["HS256"] });
   } catch {
     return null;
   }
